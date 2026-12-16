@@ -4,6 +4,7 @@
 bytecode.pointer 0x18
 bytecode.size 0x28
 bytecode.capacity 0x30
+
 [DATAMODEL]
 datamodel.place_id 0x1a8
 datamodel.game_id 0x1a0
