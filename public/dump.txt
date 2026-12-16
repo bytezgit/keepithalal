@@ -17,7 +17,7 @@ fakedatamodel.real_data_model 0x1f8
 [INSTANCE]
 instance.name_container 0x68
 instance.class_descriptor 0x18
-instance.class_name 0x18
+instance.class_name 0x8
 instance.children_start 0x70
 instance.children_end 0x8
 instance.child_stride 0x10
