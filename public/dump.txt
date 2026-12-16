@@ -1,45 +1,40 @@
-# version-70bb79661b974de9
+# version-dd5930ab197f4590
 
 [BYTECODE]
 bytecode.pointer 0x18
 bytecode.size 0x28
 bytecode.capacity 0x30
-
 [DATAMODEL]
-datamodel.place_id 0x1A8
-datamodel.game_id 0x1A0
+datamodel.place_id 0x1a8
+datamodel.game_id 0x1a0
 datamodel.workspace 0x358
 
 [FAKEDATAMODEL]
-fakedatamodel.pointer 0x9B1EF88
-fakedatamodel.real_data_model 0x1F8
+fakedatamodel.pointer 0x9c92450
+fakedatamodel.real_data_model 0x1f8
 
 [INSTANCE]
 instance.name_container 0x68
 instance.class_descriptor 0x18
-instance.class_name 0x28
+instance.class_name 0x18
 instance.children_start 0x70
 instance.children_end 0x8
 instance.child_stride 0x10
 instance.this 0x8
 
 [LOCALSCRIPT]
-localscript.pointer 0x178
+localscript.bytecode 0x178
 
 [MISC]
-misc.value 0xA0
+misc.value 0xa0
 
 [MODULESCRIPT]
-modulescript.pointer 0x120
-modulescript.module_state 0x138
-modulescript.module_state_basicscan 0x138
+modulescript.bytecode 0x120
 modulescript.is_core_script 0x130
-
-[PLAYER]
-player.local_player 0x118
+modulescript.module_state 0x138
 
 [SCRIPTCONTEXT]
-scriptcontext.require_bypass 0xBE0
+scriptcontext.require_bypass 0xb58
 
 [TASKSCHEDULER]
-taskscheduler.target_fps 0x8568BD0
+taskscheduler.target_fps 0x86dc010
