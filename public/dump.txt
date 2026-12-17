@@ -1,9 +1,17 @@
-# version-dd5930ab197f4590
+# RobloxPlayerBeta_decrypted.exe
 
 [BYTECODE]
 bytecode.pointer 0x18
 bytecode.size 0x28
 bytecode.capacity 0x30
+
+[CAMERA]
+camera.cframe 0xc0
+camera.focus 0xf0
+camera.field_of_view 0x128
+camera.diagonal_field_of_view 0x124
+camera.max_axis_field_of_view 0x134
+camera.head_locked 0x14c
 
 [DATAMODEL]
 datamodel.place_id 0x1a8
@@ -12,6 +20,7 @@ datamodel.creator_id 0x198
 datamodel.place_version 0x1c4
 datamodel.workspace 0x168
 datamodel.game_loaded 0x5e8
+datamodel.scriptcontext 0x450
 
 [FAKEDATAMODEL]
 fakedatamodel.pointer 0x9c92450
@@ -27,9 +36,18 @@ humanoid.walkspeed 0x1c8
 humanoid.jump_height 0x198
 humanoid.health_display_distance 0x17c
 humanoid.name_display_distance 0x1a8
+humanoid.camera_offset 0x110
+humanoid.camera_max_distance 0x164
+humanoid.camera_min_distance 0x168
+humanoid.move_direction 0x134
+humanoid.walk_direction 0x14c
+humanoid.walk_to_point 0x158
+humanoid.target_point 0x140
+humanoid.jump 0x1d4
+humanoid.use_jump_power 0x1d9
+humanoid.auto_rotate 0x1cd
 
 [INSTANCE]
-instance.name_container 0x68
 instance.class_descriptor 0x18
 instance.class_name 0x8
 instance.children_start 0x70
@@ -56,8 +74,22 @@ player.local_player 0x118
 players.max_players 0x88
 players.preferred_players 0x8c
 
+[PRIMITIVE]
+primitive.pointer 0x178
+primitive.flags 0x1be
+primitive.size 0x1c4
+primitive.position 0xd4
+primitive.cframe 0xb0
+primitive.transparency 0x118
+primitive.reflectance 0xf4
+primitive.color 0x11c
+primitive.locked 0x121
+primitive.massless 0x122
+primitive.cast_shadow 0x120
+
 [SCRIPTCONTEXT]
 scriptcontext.require_bypass 0xb58
+scriptcontext.core_state 0x758
 
 [TASKSCHEDULER]
 taskscheduler.target_fps 0x86dc010
