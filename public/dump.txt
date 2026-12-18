@@ -1,5 +1,5 @@
 # RobloxPlayerBeta_decrypted.exe
-1
+
 [BYTECODE]
 bytecode.pointer 0x18
 bytecode.size 0x28
