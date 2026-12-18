@@ -19,6 +19,7 @@ datamodel.game_id 0x1a0
 datamodel.creator_id 0x198
 datamodel.place_version 0x1c4
 datamodel.workspace 0x168
+datamodel.game_loaded 0x5e8
 datamodel.scriptcontext 0x450
 
 [FAKEDATAMODEL]
@@ -97,6 +98,3 @@ taskscheduler.target_fps 0x86dc010
 workspace.camera 0x4d0
 workspace.terrain 0x4e0
 workspace.gravity 0xa28
-
-[MISSING]
-datamodel.game_loaded
