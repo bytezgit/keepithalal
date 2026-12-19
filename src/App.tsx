@@ -98,58 +98,109 @@ function HomeCard() {
 
 type Row = { key: string; value: string };
 type Category = { name: string; rows: Row[] };
-type Dump = { cats: Category[]; version: string };
+type HeaderData = { cats: Category[]; version: string; offsetsRaw: string; structsRaw: string };
 
-function parseDump(text: string): Dump {
+function parseOffsetsHeader(text: string): { cats: Category[]; version: string } {
   const cats: Category[] = [];
-  let current: Category | null = null;
   let version = '';
+  let current: Category | null = null;
+  let currentNs = '';
+  let pendingNs = '';
+  let depth = 0;
 
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
 
-    if (line.startsWith('#')) {
-      if (!version) version = line.replace(/^#+\s*/, '').trim();
+    const header = line.match(/^\/\/\s*offsets\s*\((.+?)\)\s*$/i);
+    if (header) {
+      version = header[1].trim();
+      continue;
+    }
+    if (line.startsWith('//')) continue;
+
+    const inlineNs = line.match(/^namespace\s+([A-Za-z_]\w*)\s*\{$/);
+    if (inlineNs) {
+      depth++;
+      if (depth === 2) {
+        currentNs = inlineNs[1];
+        current = { name: currentNs.toUpperCase(), rows: [] };
+        cats.push(current);
+      }
       continue;
     }
 
-    const cat = line.match(/^\[(.+)\]$/);
-    if (cat) {
-      current = { name: cat[1].trim(), rows: [] };
-      cats.push(current);
+    const nsLine = line.match(/^namespace\s+([A-Za-z_]\w*)$/);
+    if (nsLine) {
+      pendingNs = nsLine[1];
       continue;
     }
 
-    const row = line.match(/^(\S+)\s+(\S+)$/);
-    if (row && current) current.rows.push({ key: row[1], value: row[2] });
+    if (line === '{') {
+      depth++;
+      if (depth === 2 && pendingNs) {
+        currentNs = pendingNs;
+        current = { name: currentNs.toUpperCase(), rows: [] };
+        cats.push(current);
+      }
+      pendingNs = '';
+      continue;
+    }
+
+    if (line === '}') {
+      if (depth === 2) {
+        current = null;
+        currentNs = '';
+      }
+      depth--;
+      continue;
+    }
+
+    const field = line.match(
+      /^inline\s+constexpr\s+uintptr_t\s+([A-Za-z_]\w*)\s*=\s*(0x[0-9a-fA-F]+|\d+)\s*;\s*$/,
+    );
+    if (field && current) current.rows.push({ key: `${currentNs}.${field[1]}`, value: field[2] });
   }
 
   return { cats, version };
 }
 
-type DumpState = { status: 'loading' } | { status: 'error' } | ({ status: 'ready' } & Dump);
+type HeaderState = { status: 'loading' } | { status: 'error' } | ({ status: 'ready' } & HeaderData);
+type OffSection = 'offsets' | 'structs';
+type OffsetsMode = 'list' | 'raw';
 
 function Offsets() {
-  const [dump, setDump] = useState<DumpState>({ status: 'loading' });
+  const [data, setData] = useState<HeaderState>({ status: 'loading' });
+  const [section, setSection] = useState<OffSection>('offsets');
+  const [offsetsMode, setOffsetsMode] = useState<OffsetsMode>('list');
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef(0);
 
   useEffect(() => {
     let alive = true;
-    fetch(`${import.meta.env.BASE_URL}dump.txt`, { cache: 'no-store' })
-      .then((res) => {
+    const base = import.meta.env.BASE_URL;
+    Promise.all([
+      fetch(`${base}offsets.h`, { cache: 'no-store' }).then((res) => {
         if (!res.ok) throw new Error(String(res.status));
         return res.text();
-      })
-      .then((text) => {
+      }),
+      fetch(`${base}lua_structs.hpp`, { cache: 'no-store' }).then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.text();
+      }),
+    ])
+      .then(([offsetsText, structsText]) => {
         if (!alive) return;
-        const parsed = parseDump(text);
-        setDump(parsed.cats.length ? { status: 'ready', ...parsed } : { status: 'error' });
+        const parsed = parseOffsetsHeader(offsetsText);
+        setData(
+          parsed.cats.length
+            ? { status: 'ready', ...parsed, offsetsRaw: offsetsText, structsRaw: structsText }
+            : { status: 'error' },
+        );
       })
       .catch(() => {
-        if (alive) setDump({ status: 'error' });
+        if (alive) setData({ status: 'error' });
       });
     return () => {
       alive = false;
@@ -167,10 +218,12 @@ function Offsets() {
     );
   };
 
+  const base = import.meta.env.BASE_URL;
+  const showSearch = section === 'offsets' && offsetsMode === 'list';
   const q = query.trim().toLowerCase();
   const groups =
-    dump.status === 'ready'
-      ? dump.cats
+    data.status === 'ready' && showSearch
+      ? data.cats
           .map((cat) => ({
             name: cat.name,
             rows: q
@@ -189,21 +242,71 @@ function Offsets() {
       <header className="off-head">
         <h2 className="off-title">Roblox Offsets</h2>
         <input
-          className="off-search"
+          className={`off-search${showSearch ? '' : ' off-search--hidden'}`}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="search"
           aria-label="Search offsets"
+          aria-hidden={!showSearch}
+          tabIndex={showSearch ? 0 : -1}
           autoComplete="off"
           spellCheck={false}
         />
       </header>
 
-      <div className="off-body">
-        {dump.status === 'error' && <p className="off-empty">Could not load dump.txt.</p>}
+      <div className="off-subtabs">
+        <div className="off-subtabs-main" role="tablist" aria-label="Offsets section">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'offsets'}
+            className={`off-subtab${section === 'offsets' ? ' on' : ''}`}
+            onClick={() => setSection('offsets')}
+          >
+            Offsets
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'structs'}
+            className={`off-subtab${section === 'structs' ? ' on' : ''}`}
+            onClick={() => setSection('structs')}
+          >
+            Lua Structs
+          </button>
+        </div>
 
-        {dump.status === 'ready' && (
+        {section === 'offsets' && (
+          <div className="off-nestedtabs" role="tablist" aria-label="Offsets view">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={offsetsMode === 'list'}
+              className={`off-nestedtab${offsetsMode === 'list' ? ' on' : ''}`}
+              onClick={() => setOffsetsMode('list')}
+            >
+              List
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={offsetsMode === 'raw'}
+              className={`off-nestedtab${offsetsMode === 'raw' ? ' on' : ''}`}
+              onClick={() => setOffsetsMode('raw')}
+            >
+              Raw
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="off-body">
+        {data.status === 'error' && (
+          <p className="off-empty">Could not load offsets.h or lua_structs.hpp.</p>
+        )}
+
+        {data.status === 'ready' && section === 'offsets' && offsetsMode === 'list' && (
           <>
             {groups.length === 0 && <p className="off-empty">No offsets match.</p>}
             {groups.map((group) => (
@@ -240,10 +343,34 @@ function Offsets() {
             ))}
           </>
         )}
+
+        {data.status === 'ready' && section === 'offsets' && offsetsMode === 'raw' && (
+          <>
+            <div className="off-group-head">
+              <span>offsets.h</span>
+              <a className="off-link" href={`${base}offsets.h`} download="offsets.h">
+                download
+              </a>
+            </div>
+            <pre className="off-raw">{data.offsetsRaw}</pre>
+          </>
+        )}
+
+        {data.status === 'ready' && section === 'structs' && (
+          <>
+            <div className="off-group-head">
+              <span>lua_structs.hpp</span>
+              <a className="off-link" href={`${base}lua_structs.hpp`} download="lua_structs.hpp">
+                download
+              </a>
+            </div>
+            <pre className="off-raw">{data.structsRaw}</pre>
+          </>
+        )}
       </div>
 
       <footer className="off-foot">
-        <span>{dump.status === 'ready' ? dump.version : ''}</span>
+        <span>{data.status === 'ready' ? data.version : ''}</span>
         <span>verify against your build</span>
       </footer>
     </section>

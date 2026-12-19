@@ -421,10 +421,120 @@ body {
 
 .off-head {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 20px;
+  height: 41px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
+}
+
+.off-subtabs {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  height: 37px;
+  padding-top: 12px;
+}
+
+.off-subtabs-main {
+  display: flex;
+  gap: 20px;
+}
+
+.off-subtab {
+  position: relative;
+  padding: 0 0 8px;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.off-subtab:hover,
+.off-subtab:focus-visible,
+.off-subtab.on {
+  color: var(--fg);
+  outline: none;
+}
+
+.off-subtab.on::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--fg);
+}
+
+.off-nestedtabs {
+  display: flex;
+  gap: 2px;
+  padding-bottom: 3px;
+}
+
+.off-nestedtab {
+  --notch: 4px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: transparent;
+  border: 0;
+  clip-path: polygon(
+    var(--notch) 0,
+    100% 0,
+    100% calc(100% - var(--notch)),
+    calc(100% - var(--notch)) 100%,
+    0 100%,
+    0 var(--notch)
+  );
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.off-nestedtab:hover,
+.off-nestedtab:focus-visible {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.off-nestedtab.on {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.off-raw {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.82);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-x: auto;
+  tab-size: 4;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.off-raw:last-child {
+  margin-bottom: 0;
 }
 
 .off-title {
@@ -438,6 +548,7 @@ body {
 .off-search {
   margin-left: auto;
   width: 200px;
+  height: 26px;
   font: inherit;
   font-size: 12px;
   color: var(--fg);
@@ -456,6 +567,10 @@ body {
 
 .off-search:focus {
   border-color: var(--fg);
+}
+
+.off-search--hidden {
+  visibility: hidden;
 }
 
 .offsets--fit {
@@ -667,6 +782,7 @@ body {
 
   .off-head {
     flex-wrap: wrap;
+    height: auto;
     gap: 10px 16px;
   }
 
