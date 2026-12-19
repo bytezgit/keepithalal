@@ -23,7 +23,7 @@ datamodel.game_loaded 0x5e8
 datamodel.scriptcontext 0x450
 
 [FAKEDATAMODEL]
-fakedatamodel.pointer 0x940d250
+fakedatamodel.pointer 0x940d350
 fakedatamodel.real_data_model 0x1f8
 
 [HUMANOID]
@@ -92,7 +92,7 @@ scriptcontext.require_bypass 0xb58
 scriptcontext.core_state 0x758
 
 [TASKSCHEDULER]
-taskscheduler.target_fps 0x86dc010
+taskscheduler.target_fps 0x86dbe98
 
 [WORKSPACE]
 workspace.camera 0x4d0
