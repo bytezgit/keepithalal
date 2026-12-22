@@ -5,6 +5,11 @@ bytecode.pointer 0x18
 bytecode.size 0x28
 bytecode.capacity 0x30
 
+[CALLINFO]
+CallInfo.base 0x0
+CallInfo.func 0x8
+CallInfo.top 0x10
+
 [CAMERA]
 camera.cframe 0xc0
 camera.focus 0xf0
@@ -12,6 +17,10 @@ camera.field_of_view 0x128
 camera.diagonal_field_of_view 0x124
 camera.max_axis_field_of_view 0x134
 camera.head_locked 0x14c
+
+[CLOSURE]
+Closure.isC 0x5
+Closure.l.p 0x18
 
 [DATAMODEL]
 datamodel.place_id 0x1a8
@@ -25,6 +34,12 @@ datamodel.scriptcontext 0x450
 [FAKEDATAMODEL]
 fakedatamodel.pointer 0x940d350
 fakedatamodel.real_data_model 0x1f8
+
+[GLOBAL_STATE]
+global_State.ptrencactive 0x54c8
+global_State.ptrenckeynew 0x5488
+global_State.mainthread 0x1e8
+global_State.strt 0x40
 
 [HUMANOID]
 humanoid.max_slope_angle 0x1a4
@@ -58,6 +73,29 @@ instance.this 0x8
 [LOCALSCRIPT]
 localscript.bytecode 0x178
 
+[LUANODE]
+LuaNode.val 0x0
+
+[LUATABLE]
+LuaTable.tt 0x0
+LuaTable.lsizenode 0x4
+LuaTable.nodemask8 0x5
+LuaTable.sizearray 0x8
+LuaTable.lastfree 0xc
+LuaTable.metatable 0x10
+LuaTable.gclist 0x18
+LuaTable.node 0x20
+LuaTable.array 0x28
+
+[LUA_STATE]
+lua_State.base_ci 0x80
+lua_State.global 0x20
+lua_State.userdata 0x10
+lua_State.ci 0x40
+lua_State.end_ci 0x78
+lua_State.stack 0x38
+lua_State.stack_last 0x28
+
 [MISC]
 misc.value 0xa0
 
@@ -87,12 +125,61 @@ primitive.locked 0x121
 primitive.massless 0x122
 primitive.cast_shadow 0x120
 
+[PROTO]
+Proto.userdata 0x70
+Proto.tt 0x0
+Proto.lineinfo 0x20
+Proto.abslineinfo 0x30
+Proto.gclist 0x38
+Proto.debugname 0x40
+Proto.k 0x48
+Proto.source 0x68
+Proto.locvars 0x78
+Proto.typeinfo 0x80
+Proto.upvalues 0x88
+Proto.sizetypeinfo 0x98
+Proto.sizelocvars 0x9c
+Proto.sizek 0xa4
+Proto.sizelineinfo 0xa8
+Proto.sizeupvalues 0xb8
+
+[ROBLOXEXTRASPACE]
+RobloxExtraSpace.Identity 0x58
+RobloxExtraSpace.capabilities 0x80
+RobloxExtraSpace.shared 0x18
+
 [SCRIPTCONTEXT]
 scriptcontext.require_bypass 0xb58
 scriptcontext.core_state 0x758
 
+[SHAREDEXTRASPACE]
+SharedExtraSpace.ScriptContext 0x18
+SharedExtraSpace.threadCount 0x28
+
+[STRINGTABLE]
+stringtable.size 0x0
+stringtable.hash 0x8
+stringtable.nuse 0x10
+
 [TASKSCHEDULER]
 taskscheduler.target_fps 0x86dbe98
+
+[TSTRING]
+TString.tt 0x0
+TString.next 0x8
+TString.hash 0x10
+TString.len 0x14
+TString.data 0x18
+
+[TVALUE]
+TValue.value 0x0
+TValue.tt 0xc
+
+[UDATA]
+Udata.tt 0x0
+Udata.len 0x4
+Udata.metatable 0x8
+Udata.data 0x10
 
 [WORKSPACE]
 workspace.camera 0x4d0
