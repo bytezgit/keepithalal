@@ -93,7 +93,7 @@ struct Proto {
     LocVar* locvars; // 0x78
     std::uint8_t* typeinfo; // 0x80
     TString** upvalues; // 0x88
-    std::uint8_t pad_0x90[0x8];
+    std::uint8_t* debuginsn; // 0x90
     int sizetypeinfo; // 0x98
     int sizelocvars; // 0x9c
     std::uint8_t pad_0xa0[0x4];
@@ -110,7 +110,8 @@ struct Closure {
     std::uint8_t isC; // 0x5
     std::uint8_t pad_0x6[0x12];
     struct { Proto* p; } l; // 0x18
-    std::uint8_t pad_0x20[0x20];
+    void* cont; // 0x20
+    std::uint8_t pad_0x28[0x18];
 };
 static_assert(sizeof(Closure) == 0x40);
 
@@ -164,7 +165,8 @@ struct lua_State {
     std::uint8_t pad_0x30[0x8];
     TValue* stack; // 0x38
     CallInfo* ci; // 0x40
-    std::uint8_t pad_0x48[0x30];
+    int stacksize; // 0x48
+    std::uint8_t pad_0x4c[0x2c];
     CallInfo* end_ci; // 0x78
     CallInfo* base_ci; // 0x80
 };
