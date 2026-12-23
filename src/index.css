@@ -802,3 +802,72 @@ body {
     white-space: nowrap;
   }
 }
+
+/* ------------------------------------------------------------------ nested hub tabs */
+
+.hub-tabs {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin: -2px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hub-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  --notch: 5px;
+  height: 28px;
+  background: var(--fg);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s ease;
+}
+
+.hub-indicator.on {
+  opacity: 1;
+}
+
+.hub-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.hub-tab:hover,
+.hub-tab:focus-visible {
+  color: var(--fg);
+  outline: none;
+}
+
+.hub-tab.on {
+  color: var(--bg);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .hub-tab {
+    padding: 0 9px;
+    font-size: 10px;
+  }
+}

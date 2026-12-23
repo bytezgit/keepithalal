@@ -4,7 +4,7 @@ import DotField from './field/DotField';
 import logo from './assets/brand/kih.jpeg';
 import pfp from './assets/brand/pfp.jpg';
 
-const tabs = ['Home', 'Roblox Offsets', 'Steam DRM-Free .so', 'Apps By Me'];
+const tabs = ['Home', 'Roblox', 'Cracks', 'Apps By Me'];
 
 const discordInvite = 'https://discord.com/invite/NyMHdZSM5g';
 const socials = [
@@ -96,9 +96,80 @@ function HomeCard() {
   );
 }
 
+type HubTab = { id: string; label: string };
+
+function HubTabs({
+  items,
+  value,
+  onChange,
+  label,
+}: {
+  items: HubTab[];
+  value: string;
+  onChange: (id: string) => void;
+  label: string;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
+
+  useLayoutEffect(() => {
+    let alive = true;
+    const measure = () => {
+      if (!alive) return;
+      const el = buttons.current[value];
+      if (!el) return;
+      setIndicator({ left: el.offsetLeft, width: el.offsetWidth, ready: true });
+    };
+    measure();
+    const wrap = wrapRef.current;
+    const ro = new ResizeObserver(measure);
+    if (wrap) ro.observe(wrap);
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      alive = false;
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [value, items]);
+
+  return (
+    <div className="hub-tabs" ref={wrapRef} role="tablist" aria-label={label}>
+      <span
+        className={`hub-indicator notched${indicator.ready ? ' on' : ''}`}
+        aria-hidden="true"
+        style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }}
+      />
+      {items.map((item) => (
+        <button
+          key={item.id}
+          ref={(node) => {
+            buttons.current[item.id] = node;
+          }}
+          type="button"
+          role="tab"
+          aria-selected={item.id === value}
+          className={`hub-tab${item.id === value ? ' on' : ''}`}
+          onClick={() => onChange(item.id)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 type Row = { key: string; value: string };
 type Category = { name: string; rows: Row[] };
-type HeaderData = { cats: Category[]; version: string; offsetsRaw: string; structsRaw: string };
+type HeaderData = {
+  cats: Category[];
+  version: string;
+  encVersion: string;
+  offsetsRaw: string;
+  structsRaw: string;
+  encRaw: string;
+};
 
 function parseOffsetsHeader(text: string): { cats: Category[]; version: string } {
   const cats: Category[] = [];
@@ -165,13 +236,32 @@ function parseOffsetsHeader(text: string): { cats: Category[]; version: string }
   return { cats, version };
 }
 
+function parseEncryptionsHeader(text: string): { version: string } {
+  let version = '';
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const header = rawLine.trim().match(/^\/\/\s*VMValue encodings\s*\((.+?)\)\s*$/i);
+    if (header) {
+      version = header[1].trim();
+      break;
+    }
+  }
+
+  return { version };
+}
+
 type HeaderState = { status: 'loading' } | { status: 'error' } | ({ status: 'ready' } & HeaderData);
-type OffSection = 'offsets' | 'structs';
+type OffSection = 'offsets' | 'structs' | 'encryptions';
 type OffsetsMode = 'list' | 'raw';
 
-function Offsets() {
+function Offsets({
+  section,
+  onSectionChange,
+}: {
+  section: OffSection;
+  onSectionChange: (section: OffSection) => void;
+}) {
   const [data, setData] = useState<HeaderState>({ status: 'loading' });
-  const [section, setSection] = useState<OffSection>('offsets');
   const [offsetsMode, setOffsetsMode] = useState<OffsetsMode>('list');
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
@@ -180,22 +270,33 @@ function Offsets() {
   useEffect(() => {
     let alive = true;
     const base = import.meta.env.BASE_URL;
+    const fetchText = (url: string) =>
+      fetch(url, { cache: 'no-store' }).then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.text();
+      });
+    const fetchEncryptions = () =>
+      fetchText(`${base}Encryptions.h`).catch(() => fetchText(`${base}encryptions.h`));
+
     Promise.all([
-      fetch(`${base}offsets.h`, { cache: 'no-store' }).then((res) => {
-        if (!res.ok) throw new Error(String(res.status));
-        return res.text();
-      }),
-      fetch(`${base}lua_structs.hpp`, { cache: 'no-store' }).then((res) => {
-        if (!res.ok) throw new Error(String(res.status));
-        return res.text();
-      }),
+      fetchText(`${base}offsets.h`),
+      fetchText(`${base}lua_structs.hpp`),
+      fetchEncryptions(),
     ])
-      .then(([offsetsText, structsText]) => {
+      .then(([offsetsText, structsText, encText]) => {
         if (!alive) return;
         const parsed = parseOffsetsHeader(offsetsText);
+        const enc = parseEncryptionsHeader(encText);
         setData(
           parsed.cats.length
-            ? { status: 'ready', ...parsed, offsetsRaw: offsetsText, structsRaw: structsText }
+            ? {
+                status: 'ready',
+                ...parsed,
+                encVersion: enc.version,
+                offsetsRaw: offsetsText,
+                structsRaw: structsText,
+                encRaw: encText,
+              }
             : { status: 'error' },
         );
       })
@@ -236,9 +337,7 @@ function Offsets() {
   let n = 0;
 
   return (
-    <section className="offsets">
-      <NotchFrame notch={18} />
-
+    <>
       <header className="off-head">
         <h2 className="off-title">Roblox Offsets</h2>
         <input
@@ -262,7 +361,7 @@ function Offsets() {
             role="tab"
             aria-selected={section === 'offsets'}
             className={`off-subtab${section === 'offsets' ? ' on' : ''}`}
-            onClick={() => setSection('offsets')}
+            onClick={() => onSectionChange('offsets')}
           >
             Offsets
           </button>
@@ -271,9 +370,18 @@ function Offsets() {
             role="tab"
             aria-selected={section === 'structs'}
             className={`off-subtab${section === 'structs' ? ' on' : ''}`}
-            onClick={() => setSection('structs')}
+            onClick={() => onSectionChange('structs')}
           >
             Lua Structs
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'encryptions'}
+            className={`off-subtab${section === 'encryptions' ? ' on' : ''}`}
+            onClick={() => onSectionChange('encryptions')}
+          >
+            Encryptions
           </button>
         </div>
 
@@ -303,7 +411,7 @@ function Offsets() {
 
       <div className="off-body">
         {data.status === 'error' && (
-          <p className="off-empty">Could not load offsets.h or lua_structs.hpp.</p>
+          <p className="off-empty">Could not load offsets.h, lua_structs.hpp or Encryptions.h.</p>
         )}
 
         {data.status === 'ready' && section === 'offsets' && offsetsMode === 'list' && (
@@ -356,6 +464,18 @@ function Offsets() {
           </>
         )}
 
+        {data.status === 'ready' && section === 'encryptions' && (
+          <>
+            <div className="off-group-head">
+              <span>Encryptions.h</span>
+              <a className="off-link" href={`${base}Encryptions.h`} download="Encryptions.h">
+                download
+              </a>
+            </div>
+            <pre className="off-raw">{data.encRaw}</pre>
+          </>
+        )}
+
         {data.status === 'ready' && section === 'structs' && (
           <>
             <div className="off-group-head">
@@ -370,10 +490,16 @@ function Offsets() {
       </div>
 
       <footer className="off-foot">
-        <span>{data.status === 'ready' ? data.version : ''}</span>
+        <span>
+          {data.status === 'ready'
+            ? section === 'encryptions'
+              ? data.encVersion
+              : data.version
+            : ''}
+        </span>
         <span>verify against your build</span>
       </footer>
-    </section>
+    </>
   );
 }
 
@@ -393,9 +519,7 @@ function Stubs() {
   let n = 0;
 
   return (
-    <section className="offsets offsets--fit">
-      <NotchFrame notch={18} />
-
+    <>
       <header className="off-head">
         <h2 className="off-title">Steam DRM-Free .so</h2>
         <input
@@ -434,7 +558,7 @@ function Stubs() {
         <span>{stubs.length} stubs, linux</span>
         <span>back up the original libsteam_api.so first</span>
       </footer>
-    </section>
+    </>
   );
 }
 
@@ -480,10 +604,38 @@ function Apps() {
   );
 }
 
+const ROBLOX_TABS: HubTab[] = [{ id: 'offsets', label: 'Roblox Offsets' }];
+
+const CRACKS_TABS: HubTab[] = [{ id: 'steam', label: 'Steam DRM-Free .so' }];
+
+function RobloxHub() {
+  const [offSection, setOffSection] = useState<OffSection>('offsets');
+
+  return (
+    <section className="offsets offsets--hub">
+      <NotchFrame notch={18} />
+      <HubTabs items={ROBLOX_TABS} value="offsets" onChange={() => {}} label="Roblox section" />
+      <Offsets section={offSection} onSectionChange={setOffSection} />
+    </section>
+  );
+}
+
+function CracksHub() {
+  const [view, setView] = useState('steam');
+
+  return (
+    <section className="offsets offsets--hub">
+      <NotchFrame notch={18} />
+      <HubTabs items={CRACKS_TABS} value={view} onChange={setView} label="Cracks section" />
+      {view === 'steam' && <Stubs />}
+    </section>
+  );
+}
+
 const panels: Record<string, ReactNode> = {
   Home: <HomeCard />,
-  'Roblox Offsets': <Offsets />,
-  'Steam DRM-Free .so': <Stubs />,
+  Roblox: <RobloxHub />,
+  Cracks: <CracksHub />,
   'Apps By Me': <Apps />,
 };
 

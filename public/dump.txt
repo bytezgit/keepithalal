@@ -21,6 +21,7 @@ camera.head_locked 0x14c
 [CLOSURE]
 Closure.isC 0x5
 Closure.l.p 0x18
+Closure.cont 0x20
 
 [DATAMODEL]
 datamodel.place_id 0x1a8
@@ -95,6 +96,7 @@ lua_State.ci 0x40
 lua_State.end_ci 0x78
 lua_State.stack 0x38
 lua_State.stack_last 0x28
+lua_State.stacksize 0x48
 
 [MISC]
 misc.value 0xa0
@@ -132,6 +134,7 @@ Proto.lineinfo 0x20
 Proto.abslineinfo 0x30
 Proto.gclist 0x38
 Proto.debugname 0x40
+Proto.debuginsn 0x90
 Proto.k 0x48
 Proto.source 0x68
 Proto.locvars 0x78
