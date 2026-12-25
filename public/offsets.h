@@ -40,6 +40,18 @@ namespace offsets
 		inline constexpr uintptr_t real_data_model = 0x1f8;
 	}
 
+	namespace general
+	{
+		inline constexpr uintptr_t state_namecall = 0x68;
+		inline constexpr uintptr_t udata_direct_namecalltm = 0x20;
+		inline constexpr uintptr_t udata_direct_namecall = 0x40;
+		inline constexpr uintptr_t udata_direct_size = 0x48;
+		inline constexpr uintptr_t metamethod_cache_slots = 0x15;
+		inline constexpr uintptr_t udatadirect = 0x930;
+		inline constexpr uintptr_t bytecode_object_size = 0x40;
+		inline constexpr uintptr_t bytecode_hash_offset = 0x0;
+	}
+
 	namespace humanoid
 	{
 		inline constexpr uintptr_t max_slope_angle = 0x1a4;

@@ -1,7 +1,7 @@
 // VMValue encodings (RobloxPlayerBeta_decrypted.exe)
 // kihdumper made by bytez
 // each encoding is detected live from the Luau heap
-// image code witness (all-null fields): Proto.locvars VMValue1 (4 trusted code sites); Proto.upvalues VMValue1 (2 trusted code sites); 
+// image code witness (all-null fields): udatadirect anchored by live tag 26 at Udata+3 (368/368 metatables)
 #pragma once
 
 #define PROTO_ABSLINEINFO_ENC VMValue2

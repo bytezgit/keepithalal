@@ -216,3 +216,13 @@ struct lua_State {
 };
 static_assert(sizeof(lua_State) == 0x88);
 
+// Luau layout constants
+inline constexpr std::size_t state_namecall = 0x68;
+inline constexpr std::size_t udata_direct_namecalltm = 0x20;
+inline constexpr std::size_t udata_direct_namecall = 0x40;
+inline constexpr std::size_t udata_direct_size = 0x48;
+inline constexpr std::size_t metamethod_cache_slots = 0x15;
+inline constexpr std::size_t udatadirect = 0x930;
+inline constexpr std::size_t bytecode_object_size = 0x40;
+inline constexpr std::size_t bytecode_hash_offset = 0x0;
+
