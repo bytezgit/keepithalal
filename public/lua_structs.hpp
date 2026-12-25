@@ -15,6 +15,7 @@ struct LocVar;
 struct CallInfo;
 struct Proto;
 struct Closure;
+struct UpVal;
 struct SharedExtraSpace;
 struct RobloxExtraSpace;
 struct stringtable;
@@ -30,7 +31,7 @@ static_assert(sizeof(TValue) == 0x10);
 
 struct LuaNode {
     TValue val; // 0x0
-    std::uint8_t pad_0x10[0x10];
+    TValue key; // 0x10
 };
 static_assert(sizeof(LuaNode) == 0x20);
 
@@ -74,20 +75,31 @@ struct CallInfo {
     TValue* base; // 0x0
     TValue* func; // 0x8
     TValue* top; // 0x10
-    std::uint8_t pad_0x18[0x18];
+    Proto* p; // 0x18
+    std::uint32_t* savedpc; // 0x20
+    std::uint8_t pad_0x28[0x8];
 };
 static_assert(sizeof(CallInfo) == 0x30);
 
 struct Proto {
     std::uint8_t tt; // 0x0
-    std::uint8_t pad_0x1[0x1f];
+    std::uint8_t pad_0x1[0x2];
+    std::uint8_t is_vararg; // 0x3
+    std::uint8_t maxstacksize; // 0x4
+    std::uint8_t nups; // 0x5
+    std::uint8_t pad_0x6[0x1];
+    std::uint8_t numparams; // 0x7
+    std::uint8_t pad_0x8[0x10];
+    Proto** p; // 0x18
     std::uint8_t* lineinfo; // 0x20
     std::uint8_t pad_0x28[0x8];
     int* abslineinfo; // 0x30
     GCObject* gclist; // 0x38
     TString* debugname; // 0x40
     TValue* k; // 0x48
-    std::uint8_t pad_0x50[0x18];
+    std::uint32_t* code; // 0x50
+    std::uint32_t* codeentry; // 0x58
+    std::uint8_t pad_0x60[0x8];
     TString* source; // 0x68
     void* userdata; // 0x70
     LocVar* locvars; // 0x78
@@ -96,24 +108,53 @@ struct Proto {
     std::uint8_t* debuginsn; // 0x90
     int sizetypeinfo; // 0x98
     int sizelocvars; // 0x9c
-    std::uint8_t pad_0xa0[0x4];
+    int linedefined; // 0xa0
     int sizek; // 0xa4
     int sizelineinfo; // 0xa8
-    std::uint8_t pad_0xac[0xc];
+    std::uint8_t pad_0xac[0x4];
+    int sizecode; // 0xb0
+    int sizep; // 0xb4
     int sizeupvalues; // 0xb8
-    std::uint8_t pad_0xbc[0x34];
+    int linegaplog2; // 0xbc
+    std::uint8_t pad_0xc0[0x30];
 };
 static_assert(sizeof(Proto) == 0xf0);
 
 struct Closure {
-    std::uint8_t pad_0x0[0x5];
+    std::uint8_t pad_0x0[0x3];
+    std::uint8_t stacksize; // 0x3
+    std::uint8_t pad_0x4[0x1];
     std::uint8_t isC; // 0x5
-    std::uint8_t pad_0x6[0x12];
-    struct { Proto* p; } l; // 0x18
-    void* cont; // 0x20
-    std::uint8_t pad_0x28[0x18];
+    std::uint8_t nupvalues; // 0x6
+    std::uint8_t pad_0x7[0x1];
+    GCObject* gclist; // 0x8
+    LuaTable* env; // 0x10
+    union {
+        struct {
+            TString* debugname; // 0x18
+            void* cont; // 0x20
+            void* f; // 0x28
+            TValue upvals[1]; // 0x30
+        } c;
+        struct {
+            Proto* p; // 0x18
+            TValue uprefs[1]; // 0x20
+        } l;
+    };
 };
 static_assert(sizeof(Closure) == 0x40);
+
+struct UpVal {
+    std::uint8_t tt; // 0x0
+    std::uint8_t memcat; // 0x1
+    std::uint8_t marked; // 0x2
+    std::uint8_t markedopen; // 0x3
+    std::uint8_t pad_0x4[0x4];
+    TValue* v; // 0x8
+    TValue value; // 0x10
+    UpVal* threadnext; // 0x20
+};
+static_assert(sizeof(UpVal) == 0x28);
 
 struct SharedExtraSpace {
     std::uint8_t pad_0x0[0x18];
@@ -149,7 +190,9 @@ struct global_State {
     stringtable strt; // 0x40
     std::uint8_t pad_0x60[0x188];
     lua_State* mainthread; // 0x1e8
-    std::uint8_t pad_0x1f0[0x5298];
+    std::uint8_t pad_0x1f0[0x430];
+    TValue registry; // 0x620
+    std::uint8_t pad_0x630[0x4e58];
     std::uint64_t ptrenckeynew[8]; // 0x5488
     bool ptrencactive; // 0x54c8
     std::uint8_t pad_0x54c9[0x2a7];
@@ -159,14 +202,15 @@ static_assert(sizeof(global_State) == 0x5770);
 struct lua_State {
     std::uint8_t pad_0x0[0x10];
     RobloxExtraSpace* userdata; // 0x10
-    std::uint8_t pad_0x18[0x8];
+    TValue* top; // 0x18
     global_State* global; // 0x20
     TValue* stack_last; // 0x28
-    std::uint8_t pad_0x30[0x8];
+    TValue* base; // 0x30
     TValue* stack; // 0x38
     CallInfo* ci; // 0x40
     int stacksize; // 0x48
-    std::uint8_t pad_0x4c[0x2c];
+    std::uint8_t pad_0x4c[0x24];
+    LuaTable* gt; // 0x70
     CallInfo* end_ci; // 0x78
     CallInfo* base_ci; // 0x80
 };

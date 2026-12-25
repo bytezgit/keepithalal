@@ -125,7 +125,7 @@ namespace offsets
 
 	namespace taskscheduler
 	{
-		inline constexpr uintptr_t target_fps = 0x86dbe98;
+		inline constexpr uintptr_t target_fps = 0x86dbe68;
 	}
 
 	namespace workspace
