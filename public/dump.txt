@@ -9,6 +9,8 @@ bytecode.capacity 0x30
 CallInfo.base 0x0
 CallInfo.func 0x8
 CallInfo.top 0x10
+CallInfo.p 0x18
+CallInfo.savedpc 0x20
 
 [CAMERA]
 camera.cframe 0xc0
@@ -22,6 +24,14 @@ camera.head_locked 0x14c
 Closure.isC 0x5
 Closure.l.p 0x18
 Closure.cont 0x20
+Closure.stacksize 0x3
+Closure.nupvalues 0x6
+Closure.c.debugname 0x18
+Closure.c.f 0x28
+Closure.c.upvals 0x30
+Closure.l.uprefs 0x20
+Closure.env 0x10
+Closure.gclist 0x8
 
 [DATAMODEL]
 datamodel.place_id 0x1a8
@@ -36,11 +46,24 @@ datamodel.scriptcontext 0x450
 fakedatamodel.pointer 0x940d350
 fakedatamodel.real_data_model 0x1f8
 
+[GENERAL]
+state_namecall 0x68
+udata_direct_namecalltm 0x20
+udata_direct_namecall 0x40
+udata_direct_size 0x48
+metamethod_cache_slots 0x15
+udatadirect 0x930
+bytecode_object_size 0x40
+bytecode_hash_offset 0x0
+global_mt 0x338
+global_mt_count 0xd
+
 [GLOBAL_STATE]
 global_State.ptrencactive 0x54c8
 global_State.ptrenckeynew 0x5488
 global_State.mainthread 0x1e8
 global_State.strt 0x40
+global_State.registry 0x620
 
 [HUMANOID]
 humanoid.max_slope_angle 0x1a4
@@ -76,11 +99,14 @@ localscript.bytecode 0x178
 
 [LUANODE]
 LuaNode.val 0x0
+LuaNode.key 0x10
 
 [LUATABLE]
 LuaTable.tt 0x0
 LuaTable.lsizenode 0x4
 LuaTable.nodemask8 0x5
+LuaTable.readonly 0x6
+LuaTable.tmcache 0x7
 LuaTable.sizearray 0x8
 LuaTable.lastfree 0xc
 LuaTable.metatable 0x10
@@ -97,6 +123,9 @@ lua_State.end_ci 0x78
 lua_State.stack 0x38
 lua_State.stack_last 0x28
 lua_State.stacksize 0x48
+lua_State.top 0x18
+lua_State.base 0x30
+lua_State.gt 0x70
 
 [MISC]
 misc.value 0xa0
@@ -145,6 +174,17 @@ Proto.sizelocvars 0x9c
 Proto.sizek 0xa4
 Proto.sizelineinfo 0xa8
 Proto.sizeupvalues 0xb8
+Proto.is_vararg 0x3
+Proto.maxstacksize 0x4
+Proto.nups 0x5
+Proto.numparams 0x7
+Proto.p 0x18
+Proto.code 0x50
+Proto.linedefined 0xa0
+Proto.sizep 0xb4
+Proto.linegaplog2 0xbc
+Proto.sizecode 0xb0
+Proto.codeentry 0x58
 
 [ROBLOXEXTRASPACE]
 RobloxExtraSpace.Identity 0x58
@@ -165,7 +205,7 @@ stringtable.hash 0x8
 stringtable.nuse 0x10
 
 [TASKSCHEDULER]
-taskscheduler.target_fps 0x86dbe98
+taskscheduler.target_fps 0x86dbe68
 
 [TSTRING]
 TString.tt 0x0
@@ -183,6 +223,15 @@ Udata.tt 0x0
 Udata.len 0x4
 Udata.metatable 0x8
 Udata.data 0x10
+
+[UPVAL]
+UpVal.tt 0x0
+UpVal.memcat 0x1
+UpVal.marked 0x2
+UpVal.markedopen 0x3
+UpVal.v 0x8
+UpVal.value 0x10
+UpVal.threadnext 0x20
 
 [WORKSPACE]
 workspace.camera 0x4d0

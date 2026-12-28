@@ -50,6 +50,8 @@ namespace offsets
 		inline constexpr uintptr_t udatadirect = 0x930;
 		inline constexpr uintptr_t bytecode_object_size = 0x40;
 		inline constexpr uintptr_t bytecode_hash_offset = 0x0;
+		inline constexpr uintptr_t global_mt = 0x338;
+		inline constexpr uintptr_t global_mt_count = 0xd;
 	}
 
 	namespace humanoid

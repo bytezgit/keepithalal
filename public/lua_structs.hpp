@@ -61,7 +61,8 @@ struct LuaTable {
     std::uint8_t pad_0x1[0x3];
     std::uint8_t lsizenode; // 0x4
     std::uint8_t nodemask8; // 0x5
-    std::uint8_t pad_0x6[0x2];
+    std::uint8_t readonly; // 0x6
+    std::uint8_t tmcache; // 0x7
     int sizearray; // 0x8
     int lastfree; // 0xc
     LuaTable* metatable; // 0x10
@@ -225,4 +226,6 @@ inline constexpr std::size_t metamethod_cache_slots = 0x15;
 inline constexpr std::size_t udatadirect = 0x930;
 inline constexpr std::size_t bytecode_object_size = 0x40;
 inline constexpr std::size_t bytecode_hash_offset = 0x0;
+inline constexpr std::size_t global_mt = 0x338;
+inline constexpr std::size_t global_mt_count = 0xd;
 
