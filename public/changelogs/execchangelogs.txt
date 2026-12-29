@@ -1,6 +1,5 @@
-﻿v1.0.0
-- 146 functions supported (hookfunction, hookmetamethod included)
-- level 8
-- Home, Executor, Functions, Settings, Scripthub tabs
-- Good TpHandler
+v1.0.1
+- fixed "script dispatch failed (0)" when reinjecting / reopening the executor
+- script dispatcher no longer stops when the game freezes
+- fixed LocalPlayer checks in scripts (ESP/aimbot no longer targets you)
 ENJOY!
