@@ -1,4 +1,4 @@
-﻿v1.0.1
+﻿v1.0.0
 - 146 functions supported (hookfunction, hookmetamethod included)
 - level 8
 - Home, Executor, Functions, Settings, Scripthub tabs
