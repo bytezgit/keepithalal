@@ -36,7 +36,7 @@ namespace offsets
 
 	namespace fakedatamodel
 	{
-		inline constexpr uintptr_t pointer = 0x940d350;
+		inline constexpr uintptr_t pointer = 0x940f410;
 		inline constexpr uintptr_t real_data_model = 0x1f8;
 	}
 
@@ -139,7 +139,7 @@ namespace offsets
 
 	namespace taskscheduler
 	{
-		inline constexpr uintptr_t target_fps = 0x86dbe68;
+		inline constexpr uintptr_t target_fps = 0x86ddf38;
 	}
 
 	namespace workspace
