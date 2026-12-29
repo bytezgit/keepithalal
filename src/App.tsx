@@ -7,6 +7,8 @@ import pfp from './assets/brand/pfp.jpg';
 const tabs = ['Home', 'Roblox', 'Cracks', 'Apps By Me'];
 
 const discordInvite = 'https://discord.com/invite/NyMHdZSM5g';
+const executorEmbed = 'https://kih.keepithalal.net/v/vg584ixnc3/embed';
+const executorDownload = `${import.meta.env.BASE_URL}downloads/KeepItHalalExecutor.exe`;
 const socials = [
   { name: 'Steam', href: 'https://steamcommunity.com/id/realbytez' },
   { name: 'Discord', href: 'https://discord.com/users/1327976719541469268' },
@@ -269,14 +271,17 @@ function Offsets({
 
   useEffect(() => {
     let alive = true;
-    const base = import.meta.env.BASE_URL;
+    const base = `${import.meta.env.BASE_URL}robloxoffsets/`;
     const fetchText = (url: string) =>
       fetch(url, { cache: 'no-store' }).then((res) => {
         if (!res.ok) throw new Error(String(res.status));
+        if ((res.headers.get('content-type') || '').includes('text/html')) {
+          throw new Error('not a static file');
+        }
         return res.text();
       });
     const fetchEncryptions = () =>
-      fetchText(`${base}Encryptions.h`).catch(() => fetchText(`${base}encryptions.h`));
+      fetchText(`${base}encryptions.h`).catch(() => fetchText(`${base}Encryptions.h`));
 
     Promise.all([
       fetchText(`${base}offsets.h`),
@@ -319,7 +324,7 @@ function Offsets({
     );
   };
 
-  const base = import.meta.env.BASE_URL;
+  const base = `${import.meta.env.BASE_URL}robloxoffsets/`;
   const showSearch = section === 'offsets' && offsetsMode === 'list';
   const q = query.trim().toLowerCase();
   const groups =
@@ -468,7 +473,7 @@ function Offsets({
           <>
             <div className="off-group-head">
               <span>Encryptions.h</span>
-              <a className="off-link" href={`${base}Encryptions.h`} download="Encryptions.h">
+              <a className="off-link" href={`${base}encryptions.h`} download="encryptions.h">
                 download
               </a>
             </div>
@@ -604,18 +609,134 @@ function Apps() {
   );
 }
 
-const ROBLOX_TABS: HubTab[] = [{ id: 'offsets', label: 'Roblox Offsets' }];
+type ExecView = 'showcase' | 'changelogs';
+type ExecLogsState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; lines: string[] };
+
+function Executor() {
+  const [view, setView] = useState<ExecView>('showcase');
+  const [logs, setLogs] = useState<ExecLogsState>({ status: 'loading' });
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`${import.meta.env.BASE_URL}changelogs/execchangelogs.txt`, { cache: 'no-store' })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.text();
+      })
+      .then((text) => {
+        if (!alive) return;
+        const lines = text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        setLogs({ status: 'ready', lines });
+      })
+      .catch(() => {
+        if (alive) setLogs({ status: 'error' });
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return (
+    <>
+      <header className="off-head">
+        <h2 className="off-title">KeepItHalal Roblox Executor</h2>
+      </header>
+
+      <div className="off-subtabs">
+        <div className="off-subtabs-main" role="tablist" aria-label="Executor section">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'showcase'}
+            className={`off-subtab${view === 'showcase' ? ' on' : ''}`}
+            onClick={() => setView('showcase')}
+          >
+            Showcase
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'changelogs'}
+            className={`off-subtab${view === 'changelogs' ? ' on' : ''}`}
+            onClick={() => setView('changelogs')}
+          >
+            Changelogs
+          </button>
+        </div>
+
+        <div className="off-nestedtabs">
+          <a
+            className="off-nestedtab off-exec-download"
+            href={executorDownload}
+            download="KeepItHalalExecutor.exe"
+          >
+            Download
+          </a>
+        </div>
+      </div>
+
+      <div className="off-body">
+        {view === 'showcase' ? (
+          <iframe
+            className="off-exec-embed"
+            src={executorEmbed}
+            title="KeepItHalal Roblox Executor showcase"
+            allow="fullscreen; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <div className="off-exec-logs">
+            {logs.status === 'loading' && <p className="off-empty">loading</p>}
+            {logs.status === 'error' && (
+              <p className="off-empty">Could not load execchangelogs.txt.</p>
+            )}
+            {logs.status === 'ready' && logs.lines.length === 0 && (
+              <p className="off-empty">No changelogs yet.</p>
+            )}
+            {logs.status === 'ready' &&
+              logs.lines.map((line, i) => (
+                <div className="off-exec-log" key={`${i}-${line}`}>
+                  {line}
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
+
+      <footer className="off-foot">
+        <span>v1.0.0</span>
+        <span>coded by bytez</span>
+      </footer>
+    </>
+  );
+}
+
+const ROBLOX_TABS: HubTab[] = [
+  { id: 'offsets', label: 'Roblox Offsets' },
+  { id: 'executor', label: 'Executor' },
+];
 
 const CRACKS_TABS: HubTab[] = [{ id: 'steam', label: 'Steam DRM-Free .so' }];
 
 function RobloxHub() {
+  const [view, setView] = useState('offsets');
   const [offSection, setOffSection] = useState<OffSection>('offsets');
 
   return (
     <section className="offsets offsets--hub">
       <NotchFrame notch={18} />
-      <HubTabs items={ROBLOX_TABS} value="offsets" onChange={() => {}} label="Roblox section" />
-      <Offsets section={offSection} onSectionChange={setOffSection} />
+      <HubTabs items={ROBLOX_TABS} value={view} onChange={setView} label="Roblox section" />
+      {view === 'offsets' ? (
+        <Offsets section={offSection} onSectionChange={setOffSection} />
+      ) : (
+        <Executor />
+      )}
     </section>
   );
 }

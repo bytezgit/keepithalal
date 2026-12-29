@@ -871,3 +871,45 @@ body {
     font-size: 10px;
   }
 }
+
+/* ------------------------------------------------------------------ executor tab */
+
+.off-exec-download {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.14);
+  text-decoration: none;
+}
+
+.off-exec-download:hover,
+.off-exec-download:focus-visible {
+  color: var(--bg);
+  background: var(--fg);
+}
+
+.off-exec-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  background: #000;
+}
+
+.off-exec-logs {
+  display: flex;
+  flex-direction: column;
+}
+
+.off-exec-log {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+  overflow-wrap: anywhere;
+}
+
+.off-exec-log:last-child {
+  border-bottom: 0;
+}
