@@ -710,7 +710,7 @@ function Executor() {
       </div>
 
       <footer className="off-foot">
-        <span>v1.0.0</span>
+        <span>v1.0.2</span>
         <span>coded by bytez</span>
       </footer>
     </>
