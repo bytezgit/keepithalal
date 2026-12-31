@@ -1,5 +1,5 @@
-v1.0.1
-- fixed "script dispatch failed (0)" when reinjecting / reopening the executor
-- script dispatcher no longer stops when the game freezes
-- fixed LocalPlayer checks in scripts (ESP/aimbot no longer targets you)
+v1.0.2
+- rebranded to "Pickle"
+- optimized execution
+- fixed alot of bugs
 ENJOY!
