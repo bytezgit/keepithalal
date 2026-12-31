@@ -7,7 +7,7 @@ import pfp from './assets/brand/pfp.jpg';
 const tabs = ['Home', 'Roblox', 'Cracks', 'Apps By Me'];
 
 const discordInvite = 'https://discord.com/invite/NyMHdZSM5g';
-const executorEmbed = 'https://kih.keepithalal.net/v/vg584ixnc3/embed';
+const executorEmbed = 'https://kih.keepithalal.net/v/kbqv3yh3gy/embed';
 const executorDownload = `${import.meta.env.BASE_URL}downloads/Pickle.exe`;
 const socials = [
   { name: 'Steam', href: 'https://steamcommunity.com/id/realbytez' },
