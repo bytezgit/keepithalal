@@ -8,7 +8,7 @@ const tabs = ['Home', 'Roblox', 'Cracks', 'Apps By Me'];
 
 const discordInvite = 'https://discord.com/invite/NyMHdZSM5g';
 const executorEmbed = 'https://kih.keepithalal.net/v/vg584ixnc3/embed';
-const executorDownload = `${import.meta.env.BASE_URL}downloads/KeepItHalalExecutor.exe`;
+const executorDownload = `${import.meta.env.BASE_URL}downloads/Pickle.exe`;
 const socials = [
   { name: 'Steam', href: 'https://steamcommunity.com/id/realbytez' },
   { name: 'Discord', href: 'https://discord.com/users/1327976719541469268' },
@@ -645,7 +645,7 @@ function Executor() {
   return (
     <>
       <header className="off-head">
-        <h2 className="off-title">KeepItHalal Roblox Executor</h2>
+        <h2 className="off-title">Pickle Roblox Executor</h2>
       </header>
 
       <div className="off-subtabs">
@@ -674,7 +674,7 @@ function Executor() {
           <a
             className="off-nestedtab off-exec-download"
             href={executorDownload}
-            download="KeepItHalalExecutor.exe"
+            download="Pickle.exe"
           >
             Download
           </a>
@@ -686,7 +686,7 @@ function Executor() {
           <iframe
             className="off-exec-embed"
             src={executorEmbed}
-            title="KeepItHalal Roblox Executor showcase"
+            title="Pickle Roblox Executor showcase"
             allow="fullscreen; picture-in-picture"
             allowFullScreen
           />
